@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task.io — Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>✅</text></svg>">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ─── Sidebar ─────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">task<span>.</span>io</div>
+      <div class="logo-sub">Kelola tugas dengan mudah</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tampilan</div>
+
+      <button class="nav-btn active" data-view="all"
+              onclick="setView('all', null, 'Semua Tugas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Semua Tugas
+        <span class="nav-badge" id="badge-all">0</span>
+      </button>
+
+      <button class="nav-btn" data-view="today"
+              onclick="setView('today', null, 'Hari Ini')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Hari Ini
+        <span class="nav-badge" id="badge-today">0</span>
+      </button>
+
+      <button class="nav-btn" data-view="done"
+              onclick="setView('done', null, 'Selesai')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        Selesai
+        <span class="nav-badge" id="badge-done">0</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Kategori</div>
+
+      <button class="nav-btn" data-view="category-work"
+              onclick="setView('category', 'work', 'Pekerjaan')">
+        <span class="cat-dot" style="background:#2B7BD4"></span> Pekerjaan
+      </button>
+      <button class="nav-btn" data-view="category-personal"
+              onclick="setView('category', 'personal', 'Personal')">
+        <span class="cat-dot" style="background:#6B56C9"></span> Personal
+      </button>
+      <button class="nav-btn" data-view="category-urgent"
+              onclick="setView('category', 'urgent', 'Mendesak')">
+        <span class="cat-dot" style="background:#E24B4A"></span> Mendesak
+      </button>
+      <button class="nav-btn" data-view="category-idea"
+              onclick="setView('category', 'idea', 'Ide')">
+        <span class="cat-dot" style="background:#C4840A"></span> Ide
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">AK</div>
+        <div class="user-info">
+          <div class="name">Admin</div>
+          <div class="role">task.io</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─────────────────────────────────────────────────────── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <span class="topbar-title" id="topbar-title">Semua Tugas</span>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="search-input" type="text" placeholder="Cari tugas..."
+               oninput="onSearch(this.value)">
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="openAdd()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Tugas Baru
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Tugas</div>
+          <div class="stat-num" id="s-total">—</div>
+          <div class="stat-sub">semua tugas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aktif</div>
+          <div class="stat-num" id="s-active" style="color:var(--accent)">—</div>
+          <div class="stat-sub">belum selesai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Selesai</div>
+          <div class="stat-num" id="s-done">—</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="s-progress" style="width:0%"></div>
+          </div>
+          <div class="stat-sub" id="s-pct">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Prioritas Tinggi</div>
+          <div class="stat-num" id="s-urgent" style="color:var(--red)">—</div>
+          <div class="stat-sub">perlu perhatian</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="result-count" id="result-count">0 tugas</span>
+        </div>
+        <div class="sort-group">
+          <button class="sort-btn active" onclick="setSort('newest',this)">Terbaru</button>
+          <button class="sort-btn" onclick="setSort('oldest',this)">Terlama</button>
+          <button class="sort-btn" onclick="setSort('alpha',this)">A–Z</button>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div id="task-list" class="task-list"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ─── Modal Tambah/Edit ─────────────────────────────────────────── -->
+<div id="modal-overlay" class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Tambah Tugas</h2>
+      <button class="modal-close" onclick="closeModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="form-title">Nama Tugas *</label>
+      <input class="form-control" id="form-title" type="text"
+             placeholder="Apa yang perlu dilakukan?"
+             onkeydown="if(event.key==='Enter')submitForm()">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="form-cat">Kategori</label>
+        <select class="form-control" id="form-cat">
+          <option value="work">Pekerjaan</option>
+          <option value="personal">Personal</option>
+          <option value="urgent">Mendesak</option>
+          <option value="idea">Ide</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="form-priority">Prioritas</label>
+        <select class="form-control" id="form-priority">
+          <option value="low">Rendah</option>
+          <option value="medium" selected>Sedang</option>
+          <option value="high">Tinggi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="form-date">Tanggal</label>
+        <input class="form-control" id="form-date" type="date">
+      </div>
+      <div class="form-group" id="status-group" style="display:none">
+        <label class="form-label" for="form-status">Status</label>
+        <select class="form-control" id="form-status">
+          <option value="pending">Aktif</option>
+          <option value="done">Selesai</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="form-note">Catatan</label>
+      <textarea class="form-control" id="form-note"
+                placeholder="Catatan tambahan (opsional)"></textarea>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="submitForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             style="width:14px;height:14px">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Confirm Delete ────────────────────────────────────────────── -->
+<div id="confirm-overlay" class="overlay">
+  <div class="modal" style="width:360px" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="modal-title">Hapus Tugas?</h2>
+      <button class="modal-close" onclick="closeConfirm()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <p class="confirm-msg">Tugas yang dihapus tidak dapat dikembalikan. Apakah Anda yakin ingin menghapusnya?</p>
+    <div class="form-footer">
+      <button class="btn" onclick="closeConfirm()">Batal</button>
+      <button class="btn btn-danger" id="confirm-ok">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Toast Container ───────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
